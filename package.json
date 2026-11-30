@@ -33,6 +33,7 @@
     "lint-staged": "catalog:",
     "obuild": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "lint-staged": {
