@@ -4,6 +4,9 @@ on:
   # No paths-ignore: the `changes` job skips the other jobs on docs-only changes,
   # so their checks still report.
   push:
+    branches:
+      - main
+  # Every base, so stacked pull requests are tested too.
   pull_request:
 
 concurrency:
@@ -19,9 +22,6 @@ jobs:
   # required. An event-level `paths-ignore` skips the whole workflow instead, and
   # required checks never report.
   changes:
-    # Pushes cover branches in this repository. Run pull_request only for forks, so a
-    # same-repository pull request does not run CI twice.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04-arm
     outputs:
       code: ${{ steps.diff.outputs.code }}
@@ -92,9 +92,8 @@ jobs:
 
   lint:
     needs: changes
-    # Skip when `changes` skips: a same-repository pull_request run. If `changes`
-    # fails, the job runs, because `!cancelled()` replaces the implicit `success()`.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
+    # `!cancelled()` replaces the implicit `success()`: if `changes` fails, the job runs.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
@@ -108,9 +107,8 @@ jobs:
 
   typecheck:
     needs: changes
-    # Skip when `changes` skips: a same-repository pull_request run. If `changes`
-    # fails, the job runs, because `!cancelled()` replaces the implicit `success()`.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
+    # `!cancelled()` replaces the implicit `success()`: if `changes` fails, the job runs.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
@@ -125,9 +123,8 @@ jobs:
 
   build:
     needs: changes
-    # Skip when `changes` skips: a same-repository pull_request run. If `changes`
-    # fails, the job runs, because `!cancelled()` replaces the implicit `success()`.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
+    # `!cancelled()` replaces the implicit `success()`: if `changes` fails, the job runs.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
@@ -141,9 +138,8 @@ jobs:
 
   test:
     needs: changes
-    # Skip when `changes` skips: a same-repository pull_request run. If `changes`
-    # fails, the job runs, because `!cancelled()` replaces the implicit `success()`.
-    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
+    # `!cancelled()` replaces the implicit `success()`: if `changes` fails, the job runs.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
